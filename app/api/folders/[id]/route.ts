@@ -6,6 +6,7 @@ import {
   collectPublicFolderShareSlugsForFolderDelete,
   collectPublicFolderShareSlugsForFolderUpdate,
   listOwnedFolderShareState,
+  revalidatePublicFileShares,
   revalidatePublicFolderShares,
 } from "@/lib/public-share-cache";
 import { generateUniqueShareSlug } from "@/lib/share-slug";
@@ -122,6 +123,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     }
 
     revalidatePublicFolderShares(affectedShareSlugs);
+    revalidatePublicFileShares(deleted.fileSlugs);
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json(

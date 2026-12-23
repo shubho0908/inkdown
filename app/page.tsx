@@ -4,10 +4,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getSiteUrl } from "@/lib/site-url";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { LandingPageContent } from "@/components/landing-page-content";
-import { requireVerifiedUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   alternates: {
@@ -15,12 +13,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HomePage() {
-  const authState = await requireVerifiedUser();
+// Static for everyone without a session cookie; proxy.ts redirects signed-in users.
+export const revalidate = 3600;
 
-  if (authState.kind === "authenticated") {
-    redirect("/workspace");
-  }
+export default function HomePage() {
   const siteUrl = getSiteUrl();
   const structuredData = {
     "@context": "https://schema.org",

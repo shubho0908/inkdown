@@ -3,12 +3,14 @@ import { SharedFolderPageContent } from "@/components/shared-folder-page-content
 import { getPublicFolderBySlug, listPublicFoldersForSitemap } from "@/lib/db/public-folders";
 import { createSiteUrl, getSiteUrlObject } from "@/lib/site-url";
 import { createSocialImageSet } from "@/lib/social-metadata";
+import { tagPublicFolderShare } from "@/lib/public-share-cache";
 
 interface SharedFolderPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 60;
+// Edits, unshares and deletes purge this page at once; the timer is only a backstop.
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -69,5 +71,6 @@ export async function generateMetadata({ params }: SharedFolderPageProps): Promi
 
 export default async function SharedFolderPage({ params }: SharedFolderPageProps) {
   const { slug } = await params;
-  return <SharedFolderPageContent slug={slug} />;
+  await tagPublicFolderShare(slug);
+  return <SharedFolderPageContent slug={slug} viewerId={null} />;
 }

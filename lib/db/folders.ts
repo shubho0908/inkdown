@@ -93,7 +93,7 @@ export async function deleteFolder(userId: string, folderId: string) {
     .where(eq(folders.userId, userId));
 
   if (!folderRows.some((folder) => folder.id === folderId)) {
-    return false;
+    return null;
   }
 
   const subtreeIds = collectSubtreeFolderIds(
@@ -134,7 +134,11 @@ export async function deleteFolder(userId: string, folderId: string) {
     );
   }
 
-  return deleteResult.deleted;
+  if (!deleteResult.deleted) {
+    return null;
+  }
+
+  return { fileSlugs: filesInSubtree.flatMap((file) => (file.slug ? [file.slug] : [])) };
 }
 
 export async function listPublicFolderRowsForSitemap() {

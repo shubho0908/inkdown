@@ -1,4 +1,5 @@
-import { db, isDatabaseConfigured } from "@/lib/db/client";
+import { db } from "@/lib/db/client";
+import { isDatabaseConfigured } from "@/lib/db/config";
 import { profiles } from "@/lib/db/schema";
 import { isR2Configured } from "@/lib/storage/r2";
 

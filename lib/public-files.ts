@@ -8,7 +8,6 @@ import {
 } from "@/lib/db/files";
 import { getProfileUsername } from "@/lib/db/profiles";
 import { toFileMetadata } from "@/lib/db/rows";
-import { readFileContent } from "@/lib/storage/content";
 import type { File } from "@/lib/validation/models";
 
 export type PublicFileRecord = File & {
@@ -29,18 +28,8 @@ export const getPublicFileBySlug = cache(async (slug: string): Promise<PublicFil
   };
 });
 
-export async function listPublicFilesForSitemap(): Promise<PublicFileRecord[]> {
+export async function listPublicFilesForSitemap() {
   const rows = await listPublicFileRowsForSitemap();
 
-  return Promise.all(
-    rows.map(async (row) => {
-      const content = await readFileContent(row.userId, row.id, row.contentKey);
-      return {
-        ...toFileMetadata(row),
-        slug: row.slug ?? "",
-        content,
-        username: null,
-      };
-    }),
-  );
+  return rows.map((row) => ({ ...toFileMetadata(row), slug: row.slug ?? "" }));
 }

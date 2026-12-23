@@ -11,6 +11,11 @@ export const getServerSession = cache(async () => {
   });
 });
 
+export async function getViewerId() {
+  const session = await getServerSession();
+  return session?.user?.id ?? null;
+}
+
 export const requireVerifiedUser = cache(async (): Promise<VerifiedUserResult> => {
   const session = await getServerSession();
 
