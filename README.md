@@ -1,154 +1,169 @@
 <p align="center">
   <picture>
     <source srcset="public/logo.webp" type="image/webp">
-    <img src="public/logo.png" alt="Inkdown" width="80" height="80" style="">
+    <img src="public/logo.png" alt="Inkdown logo" width="80" height="80">
   </picture>
 </p>
 
 <h1 align="center">Inkdown</h1>
 
 <p align="center">
-  <strong>Beautiful markdown workspace — create, organize, and share.</strong>
+  A Markdown workspace for writing, organizing and sharing documents.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat&logo=next.js" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/React-19-58c4dc?style=flat&logo=react" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat&logo=tailwindcss" alt="Tailwind CSS 4">
-  <img src="https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon" alt="Neon">
-  <img src="https://img.shields.io/badge/Cloudflare_R2-F38020?style=flat&logo=cloudflare" alt="R2">
-  <img src="https://img.shields.io/badge/Better_Auth-000?style=flat" alt="Better Auth">
+  <a href="https://inkdown.shubhojeet.com">inkdown.shubhojeet.com</a>
 </p>
 
----
-
-## Overview
-
-Inkdown is a private, full-featured markdown workspace that combines a rich editing experience with powerful organization and sharing capabilities. Built on modern web technologies, it provides a seamless writing environment with live preview, folder-based organization, and instant public sharing.
+Inkdown keeps your Markdown documents in folders, previews them as you write, and lets you publish a single file or a whole folder with a link. You can use the hosted version or run your own.
 
 ## Features
 
-| Category         | Details                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Editor**       | Real-time markdown editing with live preview, toolbar, and keyboard shortcuts                                    |
-| **Organization** | Hierarchical folder/file tree with drag-and-drop, rename, and move operations                                    |
-| **Sharing**      | Public document sharing by slug, folder sharing with recursive browsing                                          |
-| **Auth**         | Email sign-up/sign-in, email verification enforcement, forgot password flow with rate limiting & CSRF protection |
-| **Theme**        | Light/dark mode with system preference detection                                                                 |
-| **Workspace**    | Multi-file management, batch uploads (up to 500 files), markdown import                                          |
-| **Export**       | Folder/workspace zip export with streaming                                                                       |
+**Writing**
 
-## Stack
+- Edit, split and preview modes, with a formatting toolbar
+- GitHub Flavored Markdown, highlighted code blocks, KaTeX math and Mermaid diagrams
+- Autosave shortly after you stop typing, or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> to save at once
+- Light and dark themes
 
-- **Framework**: Next.js 16 (App Router)
-- **UI**: React 19, TypeScript, Tailwind CSS 4
-- **Backend**: Neon Postgres + Better Auth + Cloudflare R2, TanStack Query
-- **Tooling**: Bun, Husky, lint-staged
+**Organizing**
 
-## Quick Start
+- Nested folders, with drag and drop, rename and move
+- Import up to 500 Markdown files at once (2 MB each, 20 MB in total), or a folder of up to 1,000 files (50 MB)
+- Download a single document, or export folders and the whole workspace as a ZIP
+
+**Sharing**
+
+- Public links for individual files or entire folders, including their subfolders
+- Signed-in visitors can copy a shared document or folder into their own workspace
+- Generated social preview images for shared links
+
+**Accounts**
+
+- Email and password sign-up with required email verification
+- Password reset by email, with rate limits on the email endpoints
+
+## Built with
+
+| Area     | Tools                              |
+| -------- | ---------------------------------- |
+| App      | Next.js 16 (App Router), React 19  |
+| Language | TypeScript                         |
+| Styling  | Tailwind CSS 4, Radix UI           |
+| Data     | Neon Postgres, Drizzle ORM         |
+| Storage  | Cloudflare R2                      |
+| Auth     | Better Auth, with Resend for email |
+| Client   | TanStack Query                     |
+| Tooling  | Bun, ESLint, Prettier, Husky       |
+
+## Getting started
+
+### Requirements
+
+- [Bun](https://bun.sh) and Node.js 20.9 or later
+- A [Neon](https://neon.com) Postgres database
+- A [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket and an access key for it
+- A [Resend](https://resend.com) API key and a verified sender address
+
+### 1. Install
 
 ```bash
-# Install dependencies
+git clone https://github.com/shubho0908/inkdown.git
+cd inkdown
 bun install
+```
 
-# Start development server
+### 2. Configure
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable                                      | Purpose                                                        |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| `DATABASE_URL`                                | Neon connection string                                         |
+| `BETTER_AUTH_SECRET`                          | Random string of at least 32 characters                        |
+| `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL` | Public address of the app. Use `http://localhost:3000` locally |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`           | Cloudflare account and access key                              |
+| `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`      | Access key secret and bucket for document content              |
+| `RESEND_API_KEY`, `RESEND_FROM`               | Sends verification and password reset email                    |
+| `CRON_SECRET`                                 | Protects the scheduled metrics job                             |
+
+### 3. Set up the database
+
+```bash
+bun run db:setup
+```
+
+This applies the SQL files in `scripts/neon/` in order and checks the resulting schema. It is meant for a new database.
+
+### 4. Run
+
+```bash
 bun run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Prerequisites
+## How it works
 
-- Node.js 20+
-- [Bun](https://bun.sh)
-- A [Neon](https://neon.com) Postgres database
-- A [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket for markdown content
-- SMTP credentials for auth emails (Resend, SendGrid, etc.)
+**Storage.** Postgres holds accounts, folders and file details. The Markdown itself lives in R2 under `users/{userId}/files/{fileId}.md`.
 
-## Environment Variables
+**Public pages.** Shared pages and their preview images are cached for visitors who are not signed in, and refreshed at least daily. Editing, renaming, moving, deleting or unsharing through the app purges the cached copy. A change made directly in the database does not, so it can take a day or more to appear.
 
-Copy `.env.example` to `.env.local` and fill in values:
+**Signed-in visitors.** A request with a session cookie is rewritten by `proxy.ts` to a copy of the page under `app/signed-in/` that is rendered for that visitor. This is how an owner sees their own share without a copy button.
 
-```env
-DATABASE_URL=postgresql://...
-BETTER_AUTH_SECRET=long-random-secret
-R2_ACCOUNT_ID=...
-R2_ACCESS_KEY_ID=...
-R2_SECRET_ACCESS_KEY=...
-R2_BUCKET_NAME=inkdown-content
-SMTP_HOST=...
-SMTP_USER=...
-SMTP_PASSWORD=...
-SMTP_FROM=Inkdown <noreply@inkdown.example.com>
-NEXT_PUBLIC_APP_URL=https://inkdown.example.com
-NEXT_PUBLIC_SITE_URL=https://inkdown.example.com
-```
+**API.** A running instance describes its API at `/docs/api` and `/openapi.json`.
 
-## Database Setup
+## Scripts
 
-For a **fresh** Neon database, apply the schema:
+| Command             | Description                              |
+| ------------------- | ---------------------------------------- |
+| `bun run dev`       | Start the development server             |
+| `bun run build`     | Create a production build                |
+| `bun run start`     | Serve the production build               |
+| `bun run lint`      | Run ESLint                               |
+| `bun run typecheck` | Check types                              |
+| `bun run format`    | Format with Prettier                     |
+| `bun run guard:api` | Check the project's API and import rules |
+| `bun run db:setup`  | Create the database schema               |
 
-```bash
-psql "$DATABASE_URL" -f scripts/neon/001_schema.sql
-```
+Folder import, folder trees and the workspace cache have their own checks, run with the `test:*` scripts in `package.json`.
 
-## Migrating from Supabase
-
-If you have an existing Supabase backup:
-
-```bash
-# 1. Backup Supabase (if not done already)
-bun run backup:supabase
-
-# 2. Migrate to Neon + R2 (preserves user IDs, slugs, and markdown content)
-bun run migrate:from-supabase -- --backup backups/supabase-<timestamp>
-```
-
-This imports auth users (with bcrypt password hashes), profiles, folders, file metadata into Neon, and uploads all markdown content to R2.
-
-## Available Scripts
-
-| Command                         | Description                  |
-| ------------------------------- | ---------------------------- |
-| `bun run dev`                   | Start development server     |
-| `bun run build`                 | Production build             |
-| `bun run start`                 | Start production server      |
-| `bun run lint`                  | Run ESLint                   |
-| `bun run typecheck`             | TypeScript type checking     |
-| `bun run format`                | Format code with Prettier    |
-| `bun run backup:supabase`       | Export Supabase data locally |
-| `bun run migrate:from-supabase` | Import backup into Neon + R2 |
-
-## Project Structure
+## Project layout
 
 ```
-inkdown/
-├── app/               Next.js routes, pages, API handlers, auth callbacks
-├── components/        UI and feature components
-├── hooks/             Client hooks (workspace, auth, queries)
-├── lib/               Shared utilities, Supabase helpers, OG image generation
-├── scripts/           SQL migrations and local CI runner
-├── public/            Static assets (fonts, icons)
-└── .husky/            Git hooks (lint-staged, typecheck, react-doctor)
+app/          Pages, API routes and generated images
+components/   Interface and feature components
+hooks/        Client-side state and data hooks
+lib/          Database, auth, storage, email and shared logic
+scripts/      Database migrations, checks and maintenance
+public/       Fonts, icons and other static files
+proxy.ts      Request handling ahead of routing
 ```
 
 ## Deployment
 
-Deploy Inkdown to any platform that supports Next.js (Vercel, Docker, self-hosted).
+Inkdown runs anywhere Next.js does. The hosted version is on Vercel.
 
-**Before deploying:**
+1. Run `bun run db:setup` against the production database.
+2. Set the variables above, using your public address for both URL settings.
+3. Verify your sending domain in Resend.
 
-1. Apply `scripts/neon/001_schema.sql` to your Neon database (or run the migration script)
-2. Configure SMTP for verification and password-reset emails
-3. Set production environment variables on Vercel
+The build needs `DATABASE_URL` and `BETTER_AUTH_SECRET` to be set. On Vercel, `vercel.json` also schedules the metrics job every three days.
 
-## Architecture Notes
+## Contributing
 
-- **Neon Postgres** stores users (Better Auth), profiles, folders, and file metadata
-- **Cloudflare R2** stores markdown content at `users/{userId}/files/{fileId}.md` (zero egress fees)
-- **Better Auth** handles sign-up, sign-in, email verification, and password reset
-- Email verification is enforced at both the application and profile level
-- OG images are generated at runtime using `@vercel/og` (Satori) with the Geist font
-- File sharing uses unique slugs; folders support recursive public browsing with file-level granularity
-- The workspace cache layer uses TanStack Query with optimistic updates for a responsive drag-and-drop experience
+Before each commit, a Git hook formats staged files, then runs the API checks, lint, type check, a production build and React Doctor. CI runs lint, type check and build on pull requests to `main`.
+
+## Migrating from Supabase
+
+Earlier versions of Inkdown used Supabase. To move that data to Neon and R2, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` alongside the variables above. The backup script needs the Supabase client, which the app itself no longer depends on, so add it first:
+
+```bash
+bun add --no-save @supabase/supabase-js
+bun run backup:supabase
+bun run migrate:from-supabase -- --backup backups/supabase-<timestamp>
+```
+
+This carries over accounts and password hashes, profiles, folders, file details and document content.
