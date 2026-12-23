@@ -29,7 +29,7 @@ export async function createOgImageResponse({
     getOgLogoUrl(),
   ])
 
-  return new ImageResponse(
+  const response = new ImageResponse(
     <OgCard
       title={title}
       preview={preview}
@@ -43,4 +43,9 @@ export async function createOgImageResponse({
       fonts,
     },
   )
+
+  // ImageResponse sets its own Cache-Control, which stops Next from sending the
+  // route's `revalidate`. Without that, Vercel treats a cached image as stale at once.
+  response.headers.delete('Cache-Control')
+  return response
 }
