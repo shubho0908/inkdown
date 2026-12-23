@@ -4,6 +4,7 @@ import { createSocialImageSet } from "@/lib/social-metadata";
 import { getSiteUrlObject } from "@/lib/site-url";
 import { themeBootstrapScript, themeBootstrapStyle } from "@/lib/theme-bootstrap";
 import { jetBrainsMono, plusJakartaSans } from "./fonts";
+import "./fonts.css";
 import "./globals.css";
 
 const rootSocialImages = createSocialImageSet(

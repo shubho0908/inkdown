@@ -87,11 +87,16 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
-  --font-display: var(--font-plus-jakarta-sans), ui-serif, Georgia, serif;
+  --font-sans:
+    var(--font-plus-jakarta-sans), "Plus Jakarta Sans Subsets", "Plus Jakarta Sans Fallback",
+    system-ui, sans-serif;
+  --font-display:
+    var(--font-plus-jakarta-sans), "Plus Jakarta Sans Subsets", "Plus Jakarta Sans Fallback",
+    ui-serif, Georgia, serif;
   --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+    var(--font-jetbrains-mono), "JetBrains Mono Subsets", "JetBrains Mono Fallback", ui-monospace,
+    "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
