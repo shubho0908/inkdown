@@ -1,13 +1,18 @@
 import { extractMarkdownSummary } from "@/lib/markdown-summary";
 import { createOgImageResponse, OG_IMAGE_SIZE } from "@/lib/og-image-response";
 import { getPublicFileBySlug } from "@/lib/public-files";
+import { tagPublicFileShare } from "@/lib/public-share-cache";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const alt = "Inkdown shared document preview";
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
 export const runtime = "nodejs";
-export const revalidate = 60;
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
 
 interface ImageProps {
   params: Promise<{ slug: string }>;
@@ -15,7 +20,7 @@ interface ImageProps {
 
 export default async function Image({ params }: ImageProps) {
   const { slug } = await params;
-  const file = await getPublicFileBySlug(slug);
+  const [file] = await Promise.all([getPublicFileBySlug(slug), tagPublicFileShare(slug)]);
 
   if (!file) {
     return createOgImageResponse({

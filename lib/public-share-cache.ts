@@ -1,6 +1,6 @@
 import "server-only";
 
-import { revalidateTag } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { listFolderShareState } from "@/lib/db/folders";
 
 export interface FolderShareState {
@@ -16,6 +16,20 @@ function getPublicFolderShareTag(slug: string) {
 
 function getPublicFileShareTag(slug: string) {
   return `public-file:${slug}`;
+}
+
+// Shared pages and preview images are cached. Calling this while one renders attaches
+// the share's tag to the cached output, so the revalidate helpers below can purge it.
+async function attachCacheTag(tag: string) {
+  await unstable_cache(async () => tag, ["public-share-tag", tag], { tags: [tag] })();
+}
+
+export async function tagPublicFileShare(slug: string) {
+  await attachCacheTag(getPublicFileShareTag(slug));
+}
+
+export async function tagPublicFolderShare(slug: string) {
+  await attachCacheTag(getPublicFolderShareTag(slug));
 }
 
 function addShareSlug(slugs: Set<string>, slug: string | null | undefined) {
@@ -162,12 +176,12 @@ export function collectPublicFileShareSlugs(...slugsToMerge: Array<string | null
 
 export function revalidatePublicFolderShares(slugs: Iterable<string>) {
   for (const slug of new Set(slugs)) {
-    revalidateTag(getPublicFolderShareTag(slug), "max");
+    revalidateTag(getPublicFolderShareTag(slug), { expire: 0 });
   }
 }
 
 export function revalidatePublicFileShares(slugs: Iterable<string>) {
   for (const slug of new Set(slugs)) {
-    revalidateTag(getPublicFileShareTag(slug), "max");
+    revalidateTag(getPublicFileShareTag(slug), { expire: 0 });
   }
 }

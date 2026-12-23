@@ -5,7 +5,6 @@ import { InkdownLogo } from "@/components/inkdown-logo";
 import { JsonLd } from "@/components/json-ld";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getPublicFolderFileById, getPublicFolderTreeBySlug } from "@/lib/db/public-folders";
-import { getServerSession } from "@/lib/auth/session";
 import { createSiteUrl, getSiteUrl } from "@/lib/site-url";
 import { findFirstFileInTree } from "@/lib/workspace-tree";
 import { notFound } from "next/navigation";
@@ -13,23 +12,25 @@ import { notFound } from "next/navigation";
 interface SharedFolderPageContentProps {
   slug: string;
   requestedFileId?: string;
+  /** Signed-in viewer, or null on the cached route that anonymous visitors get. */
+  viewerId: string | null | Promise<string | null>;
 }
 
 export async function SharedFolderPageContent({
   slug,
   requestedFileId,
+  viewerId,
 }: SharedFolderPageContentProps) {
-  const [sharedFolder, session] = await Promise.all([
+  const [sharedFolder, resolvedViewerId] = await Promise.all([
     getPublicFolderTreeBySlug(slug),
-    getServerSession(),
+    viewerId,
   ]);
 
   if (!sharedFolder) {
     notFound();
   }
 
-  const user = session?.user;
-  const isOwner = Boolean(user && user.id === sharedFolder.folder.user_id);
+  const isOwner = resolvedViewerId === sharedFolder.folder.user_id;
 
   const fallbackFileId = findFirstFileInTree(sharedFolder.treeItems);
   const selectedFileId = requestedFileId || fallbackFileId;

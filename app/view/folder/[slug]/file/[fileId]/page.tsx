@@ -4,13 +4,19 @@ import { extractMarkdownSummary } from "@/lib/markdown-summary";
 import { getPublicFolderBySlug, getPublicFolderFileById } from "@/lib/db/public-folders";
 import { createSiteUrl, getSiteUrlObject } from "@/lib/site-url";
 import { createSocialImageSet } from "@/lib/social-metadata";
+import { tagPublicFolderShare } from "@/lib/public-share-cache";
 
 interface SharedFolderFilePageProps {
   params: Promise<{ slug: string; fileId: string }>;
 }
 
-export const revalidate = 60;
+export const revalidate = 86400;
 export const dynamicParams = true;
+
+// Nothing is prerendered; each file page is cached on its first visit.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: SharedFolderFilePageProps): Promise<Metadata> {
   const { slug, fileId } = await params;
@@ -63,5 +69,6 @@ export async function generateMetadata({ params }: SharedFolderFilePageProps): P
 
 export default async function SharedFolderFilePage({ params }: SharedFolderFilePageProps) {
   const { slug, fileId } = await params;
-  return <SharedFolderPageContent slug={slug} requestedFileId={fileId} />;
+  await tagPublicFolderShare(slug);
+  return <SharedFolderPageContent slug={slug} requestedFileId={fileId} viewerId={null} />;
 }

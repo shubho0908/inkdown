@@ -28,19 +28,6 @@ const nextConfig = {
     "/view/folder/*/opengraph-image": ["./public/fonts/**/*", "./public/logo.png"],
     "/view/folder/*/twitter-image": ["./public/fonts/**/*", "./public/logo.png"],
   },
-  async headers() {
-    return [
-      {
-        source: "/view/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=0, s-maxage=60, stale-while-revalidate=86400",
-          },
-        ],
-      },
-    ];
-  },
   async rewrites() {
     return [
       {

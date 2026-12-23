@@ -1,6 +1,6 @@
-import { updateSession } from "@/lib/auth/middleware";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { isDatabaseConfigured } from "@/lib/db/config";
 import { acceptsMarkdown, countMarkdownTokens, htmlToMarkdown } from "@/lib/markdown-negotiation";
+import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
 
 const ALLOWED_ORIGINS = [
@@ -89,7 +89,23 @@ function getApiRateLimitRule(path: string, method: string): ApiRateLimitRule | n
   return null;
 }
 
-function shouldRefreshSession(path: string) {
+const SHARED_VIEW_PATH = /^\/view\/(?:[^/]+|folder\/[^/]+(?:\/file\/[^/]+)?)$/;
+
+// Public share pages are cached without a session. A visitor who has one gets the
+// per-request copy under /signed-in, which knows whether they own the share.
+function getSignedInViewUrl(request: NextRequest) {
+  if (!SHARED_VIEW_PATH.test(request.nextUrl.pathname) || !getSessionCookie(request)) {
+    return null;
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = `/signed-in${url.pathname}`;
+  return url;
+}
+
+function shouldRefreshSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
   // API routes authenticate themselves — skip duplicate getSession in the proxy.
   if (path.startsWith("/api/")) {
     return false;
@@ -97,7 +113,8 @@ function shouldRefreshSession(path: string) {
 
   return (
     isDatabaseConfigured() &&
-    (path.startsWith("/auth/") ||
+    ((path === "/" && Boolean(getSessionCookie(request))) ||
+      path.startsWith("/auth/") ||
       path === "/dashboard" ||
       path.startsWith("/dashboard/") ||
       path === "/workspace" ||
@@ -150,6 +167,7 @@ function shouldNoindexPath(path: string): boolean {
   return (
     path.startsWith("/api/") ||
     path.startsWith("/auth/") ||
+    path.startsWith("/signed-in/") ||
     path === "/dashboard" ||
     path === "/emails" ||
     path === "/workspace" ||
@@ -159,10 +177,6 @@ function shouldNoindexPath(path: string): boolean {
 
 function shouldApplyHomepageLinkHeader(path: string): boolean {
   return path === "/";
-}
-
-function shouldCachePublicViewPath(path: string): boolean {
-  return path === "/view" || path.startsWith("/view/");
 }
 
 function appendVary(response: Response, value: string) {
@@ -227,13 +241,6 @@ function applySharedResponseHeaders(response: Response, request: NextRequest): R
 
   if (shouldApplyHomepageLinkHeader(pathname)) {
     response.headers.set("Link", HOMEPAGE_LINK_HEADER);
-  }
-
-  if (shouldCachePublicViewPath(pathname)) {
-    response.headers.set(
-      "Cache-Control",
-      "public, max-age=0, s-maxage=60, stale-while-revalidate=86400",
-    );
   }
 
   const origin = request.headers.get("origin");
@@ -366,8 +373,14 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const response = shouldRefreshSession(pathname)
-    ? await updateSession(request)
+  const signedInViewUrl = getSignedInViewUrl(request);
+  if (signedInViewUrl) {
+    return applySharedResponseHeaders(NextResponse.rewrite(signedInViewUrl, { request }), request);
+  }
+
+  // Better Auth and the database driver are loaded only for requests that need a session.
+  const response = shouldRefreshSession(request)
+    ? await (await import("@/lib/auth/middleware")).updateSession(request)
     : NextResponse.next({ request });
 
   return applySharedResponseHeaders(response, request);
